@@ -1,4 +1,4 @@
-import {packages,panelSizes,getPackage,batteryExample,defaultVat} from './packages.mjs?v=5';
+import {packages,panelSizes,getPackage,batteryExample,defaultVat} from './packages.mjs?v=ecoviva-20261128';
 const days=[31,28,31,30,31,30,31,31,30,31,30,31];
 export function estimateSolar(input,data){
  // Recommend from the four test budgets using unsubsidised simple payback.
@@ -65,9 +65,9 @@ export function estimateSolar(input,data){
  const center=simulation(meanMonthly,shadeMid,dayMid,.85);
  const variants=scenarios.flatMap(s=>shadow.flatMap(factor=>daytimeShare.flatMap(share=>[.8,.9].map(capture=>simulation(s.monthly,factor,share,capture)))));
  const range=key=>[Math.min(...variants.map(v=>v[key])),Math.max(...variants.map(v=>v[key]))];
- const packageBudget=getPackage(panels,roof);
- const net=packageBudget.net+batteryUnits*batteryExample.netAllowance;
- const defaultInvestment=net*(1+vat);
+ const packageBudget=getPackage(panels,roof,battery,input.phase||'unknown');
+ const net=packageBudget.net;
+ const defaultInvestment=vat===defaultVat?packageBudget.total:Math.round(net*(1+vat)*100)/100;
  const investment=input.investment===undefined||input.investment===''?defaultInvestment:Number(input.investment);
  if(!Number.isFinite(investment)||investment<1000||investment>100000)throw new Error('invalid');
  const scheme=input.aidScheme||'none';
@@ -80,7 +80,7 @@ export function estimateSolar(input,data){
   if(scheme==='factor'){
    if(!batteryUnits)throw new Error('aidbattery');
    const capacity=batteryUnits*batteryExample.nominalKwh;
-   aidCeiling=.45*Math.min(batteryUnits*batteryExample.netAllowance*(1+vat),capacity*(capacity<=10?910:650));
+   aidCeiling=.45*Math.min(packageBudget.batteryNet*(1+vat),capacity*(capacity<=10?910:650));
    const grantTax=input.grantTax===''||input.grantTax===undefined?NaN:Number(input.grantTax);
    if(!Number.isFinite(grantTax)||grantTax<0||grantTax>.6)throw new Error('aidtax');
    support=aidCeiling*(1-grantTax);
@@ -100,3 +100,4 @@ export function estimateSolar(input,data){
  const payback=[savings[1]>0?investment/savings[1]:null,savings[0]>0?investment/savings[0]:null];
  return {packageBudget,occupancy,demandWeights,aidScheme:scheme,aidCeiling,supportYear,support,netInvestment,supportedPayback,production:range('production'),savings,centralSavings:center.savings,centralProduction:center.production,batteryEnergy:center.stored,exportCredit:center.exportCredit,exported:center.exported,selfUseSaving:center.selfUseSaving,exportRate,consumption,kwp,panels,suggestedPanels,battery,tariff,fixed,shadow,daytimeShare,investment,defaultInvestment,net,vat,payback,centralPayback:center.savings>0?investment/center.savings:null,usableBattery,batteryUnits,batteryNominalKwh:batteryUnits*batteryExample.nominalKwh};
 }
+

@@ -1,5 +1,5 @@
-import {estimateSolar} from './model.mjs?v=7';
-import {panelSizes} from './packages.mjs?v=5';
+import {estimateSolar} from './model.mjs?v=ecoviva-20261128';
+import {panelSizes} from './packages.mjs?v=ecoviva-20261128';
 
 export const adviceVersion='solar-advice-v2';
 export function compareSolar(input,data){
@@ -25,3 +25,4 @@ export function compareSolar(input,data){
 export function scenarioRecord(r,exVat=r.net){
  return {panels:r.panels,kwp:r.kwp,battery:r.battery,battery_units:r.batteryUnits,battery_kwh:r.batteryNominalKwh,investment_ex_vat:exVat,investment_with_assumed_vat:r.investment,vat_assumption:r.vat,annual_consumption_kwh:r.consumption,production_kwh:r.centralProduction,production_range_kwh:r.production,savings_eur:r.centralSavings,savings_range_eur:r.savings,payback_years:r.centralPayback,self_use_saving_eur:r.selfUseSaving,surplus_credit_eur:r.exportCredit,support_eur:r.support,price_basis:r.packageBudget.priceSnapshot,inverter_units:r.packageBudget.inverterUnits,inverter_kw_per_unit:r.packageBudget.inverterKw,supply_assumption:r.packageBudget.phaseAssumption};
 }
+
